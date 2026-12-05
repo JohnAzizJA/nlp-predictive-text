@@ -1,0 +1,11 @@
+keras>=3.0
+torch>=2.1          # Keras backend (CPU build is enough)
+nltk>=3.8
+numpy
+pandas
+scikit-learn
+matplotlib
+seaborn
+tabulate
+streamlit>=1.29
+pytest

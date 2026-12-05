@@ -1,0 +1,37 @@
+Rebuilding the same train/test splits ...
+lstm  trained_on=general      tested_on=general      acc=0.176 top3=0.292 ppl=233.6
+lstm  trained_on=general      tested_on=austen       acc=0.124 top3=0.241 ppl=353.7
+lstm  trained_on=general      tested_on=chesterton   acc=0.149 top3=0.280 ppl=282.9
+lstm  trained_on=general      tested_on=shakespeare  acc=0.100 top3=0.193 ppl=2152.8
+lstm  trained_on=austen       tested_on=austen       acc=0.158 top3=0.290 ppl=136.5
+lstm  trained_on=chesterton   tested_on=chesterton   acc=0.169 top3=0.301 ppl=163.8
+lstm  trained_on=shakespeare  tested_on=shakespeare  acc=0.119 top3=0.212 ppl=279.0
+gru   trained_on=general      tested_on=general      acc=0.177 top3=0.294 ppl=224.9
+gru   trained_on=general      tested_on=austen       acc=0.125 top3=0.239 ppl=332.2
+gru   trained_on=general      tested_on=chesterton   acc=0.154 top3=0.279 ppl=271.4
+gru   trained_on=general      tested_on=shakespeare  acc=0.099 top3=0.187 ppl=1874.0
+gru   trained_on=austen       tested_on=austen       acc=0.161 top3=0.297 ppl=122.4
+gru   trained_on=chesterton   tested_on=chesterton   acc=0.173 top3=0.308 ppl=150.1
+gru   trained_on=shakespeare  tested_on=shakespeare  acc=0.127 top3=0.229 ppl=215.3
+
+ model_type  trained_on   tested_on      n  accuracy  top3_accuracy  perplexity  macro_precision  macro_recall  macro_f1
+  baseline     general     general 196130     0.072          0.166         NaN              NaN           NaN       NaN
+  baseline     general      austen  72277     0.034          0.106         NaN              NaN           NaN       NaN
+  baseline     general  chesterton  42062     0.060          0.146         NaN              NaN           NaN       NaN
+  baseline     general shakespeare  12622     0.038          0.128         NaN              NaN           NaN       NaN
+      lstm     general     general 196130     0.176          0.292     233.593            0.236         0.264     0.178
+      lstm     general      austen  72277     0.124          0.241     353.696            0.131         0.266     0.146
+      lstm     general  chesterton  42062     0.149          0.280     282.861            0.161         0.232     0.147
+      lstm     general shakespeare  12622     0.100          0.193    2152.815            0.094         0.160     0.089
+      lstm      austen      austen  72277     0.158          0.290     136.470            0.154         0.356     0.203
+      lstm  chesterton  chesterton  42062     0.169          0.301     163.839            0.205         0.279     0.185
+      lstm shakespeare shakespeare  12622     0.119          0.212     278.989            0.152         0.207     0.106
+       gru     general     general 196130     0.177          0.294     224.875            0.179         0.269     0.185
+       gru     general      austen  72277     0.125          0.239     332.167            0.141         0.269     0.153
+       gru     general  chesterton  42062     0.154          0.279     271.388            0.200         0.244     0.161
+       gru     general shakespeare  12622     0.099          0.187    1874.020            0.115         0.162     0.096
+       gru      austen      austen  72277     0.161          0.297     122.408            0.157         0.355     0.206
+       gru  chesterton  chesterton  42062     0.173          0.308     150.073            0.194         0.278     0.189
+       gru shakespeare shakespeare  12622     0.127          0.229     215.282            0.112         0.217     0.118
+
+Results written to C:\Users\JOHN AZIZ\Desktop\VSCode\nlp-predictive-text\results

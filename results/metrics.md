@@ -1,0 +1,20 @@
+| model_type   | trained_on   | tested_on   |      n |   accuracy |   top3_accuracy |   perplexity |   macro_precision |   macro_recall |   macro_f1 |
+|:-------------|:-------------|:------------|-------:|-----------:|----------------:|-------------:|------------------:|---------------:|-----------:|
+| baseline     | general      | general     | 196130 |      0.072 |           0.166 |      nan     |           nan     |        nan     |    nan     |
+| baseline     | general      | austen      |  72277 |      0.034 |           0.106 |      nan     |           nan     |        nan     |    nan     |
+| baseline     | general      | chesterton  |  42062 |      0.060 |           0.146 |      nan     |           nan     |        nan     |    nan     |
+| baseline     | general      | shakespeare |  12622 |      0.038 |           0.128 |      nan     |           nan     |        nan     |    nan     |
+| lstm         | general      | general     | 196130 |      0.176 |           0.292 |      233.593 |             0.236 |          0.264 |      0.178 |
+| lstm         | general      | austen      |  72277 |      0.124 |           0.241 |      353.696 |             0.131 |          0.266 |      0.146 |
+| lstm         | general      | chesterton  |  42062 |      0.149 |           0.280 |      282.861 |             0.161 |          0.232 |      0.147 |
+| lstm         | general      | shakespeare |  12622 |      0.100 |           0.193 |     2152.815 |             0.094 |          0.160 |      0.089 |
+| lstm         | austen       | austen      |  72277 |      0.158 |           0.290 |      136.470 |             0.154 |          0.356 |      0.203 |
+| lstm         | chesterton   | chesterton  |  42062 |      0.169 |           0.301 |      163.839 |             0.205 |          0.279 |      0.185 |
+| lstm         | shakespeare  | shakespeare |  12622 |      0.119 |           0.212 |      278.989 |             0.152 |          0.207 |      0.106 |
+| gru          | general      | general     | 196130 |      0.177 |           0.294 |      224.875 |             0.179 |          0.269 |      0.185 |
+| gru          | general      | austen      |  72277 |      0.125 |           0.239 |      332.167 |             0.141 |          0.269 |      0.153 |
+| gru          | general      | chesterton  |  42062 |      0.154 |           0.279 |      271.388 |             0.200 |          0.244 |      0.161 |
+| gru          | general      | shakespeare |  12622 |      0.099 |           0.187 |     1874.020 |             0.115 |          0.162 |      0.096 |
+| gru          | austen       | austen      |  72277 |      0.161 |           0.297 |      122.408 |             0.157 |          0.355 |      0.206 |
+| gru          | chesterton   | chesterton  |  42062 |      0.173 |           0.308 |      150.073 |             0.194 |          0.278 |      0.189 |
+| gru          | shakespeare  | shakespeare |  12622 |      0.127 |           0.229 |      215.282 |             0.112 |          0.217 |      0.118 |
