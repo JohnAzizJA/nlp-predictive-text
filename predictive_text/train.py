@@ -138,7 +138,7 @@ def main():
             train_neural(kind, arrays, vocab, args.quick, args.resume, histories)
         histories_file.write_text(json.dumps(histories, indent=1))
 
-    print("\nAll models saved to", config.MODELS_DIR)
+    print("\nAll models saved to", config.MODELS_DIR.name + "/")
 
 
 if __name__ == "__main__":

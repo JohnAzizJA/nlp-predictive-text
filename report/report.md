@@ -1,0 +1,249 @@
+# Predictive Text: Sentence Autocomplete with HMM, RNN, LSTM, GRU and Transformer Language Models
+
+*NLP course project #9*
+
+## 1. Problem
+
+Typing on a phone or in an editor is faster when the system proposes what comes next. This project
+builds such a system. From the text typed so far it:
+
+1. **suggests the next word** (the top 3 candidates, with their probabilities),
+2. **completes the word being typed** (`"the old ma"` → *man*, *matter*, …),
+3. **completes the whole sentence** (greedy decoding until the end-of-sentence token).
+
+People write differently, so a single model for "English" is not enough. Every model is first trained
+on general English and then **personalised to one user's writing style**. Three authors play the users:
+Jane Austen, G. K. Chesterton and William Shakespeare.
+
+The course requires five sequence-model families: **HMM, RNN, LSTM, GRU and Transformer**. All five are
+implemented and compared on exactly the same data, vocabulary, context length and test sentences.
+
+## 2. Data
+
+| Corpus | Role | Sentences (train / val / test) |
+|---|---|---|
+| Brown (NLTK), 15 genres, POS-tagged | general English | 40,365 / 4,486 / 11,213 |
+| Austen: *Emma*, *Persuasion*, *Sense and Sensibility* | user 1 | 11,188 / 1,244 / 3,108 |
+| Chesterton: *The Ball and the Cross*, *The Wisdom of Father Brown*, *The Man Who Was Thursday* | user 2 | 8,435 / 938 / 2,344 |
+| Shakespeare: *Julius Caesar*, *Hamlet*, *Macbeth* | user 3 | 3,204 / 356 / 891 |
+
+The data is split **by sentence** (80 % train / 20 % test, then 10 % of train for validation) with a
+fixed seed. No test sentence is ever seen during training, and every model is evaluated on the same
+test sentences.
+
+## 3. Pre-processing
+
+* **Cleaning**: lower-casing, removal of bracketed editorial notes (`[Emma by Jane Austen 1816]`),
+  normalisation of curly quotes and whitespace.
+* **Sentence tokenization**: NLTK Punkt (Gutenberg). Brown is already sentence-split.
+* **Word tokenization**: a regular expression that keeps inner apostrophes (*don't*, *o'er*) and
+  drops punctuation and digits. Brown is tokenized word by word so that every token keeps its POS tag.
+  A hyphenated word such as *well-known* becomes two tokens that share the tag.
+* **No stop-word removal, stemming or lemmatization.** An autocomplete system has to predict the real
+  next word (*the*, *running*), and those steps would delete exactly what it must learn.
+* **Vocabulary**: the 10,000 most frequent words in the training splits (min. frequency 2), plus
+  `<pad>`, `<unk>` and `<eos>`.
+* **Samples**: a sliding window over each sentence. The previous **5 words** (left-padded) form the
+  input and the next word is the target. Every sentence ends in `<eos>`, so the models learn where
+  sentences stop. Targets that are `<unk>` are skipped, since suggesting "unknown" is never useful.
+
+## 4. Models
+
+All five models solve the same problem: from the 5 previous words, output a probability distribution
+over the 10,000-word vocabulary.
+
+### 4.1 Hidden Markov Model
+
+The HMM treats the sentence as words (observations) emitted by a hidden sequence of **part-of-speech
+tags** (states):
+
+P(w₁…w_T) = Σ over tag paths of π(s₁) B(s₁,w₁) ∏ A(s_{t-1},s_t) B(s_t,w_t)
+
+* **States**: the Brown tags, simplified (`NN-TL` → `NN`). Tags seen fewer than 100 times are merged
+  into one `X` state, and an `<EOS>` state emits the end-of-sentence token. This gives **84 states**.
+* **General model**: supervised maximum-likelihood estimation from the tagged Brown training sentences
+  (counting transitions and emissions), with add-k smoothing (k = 0.1 for transitions, 0.01 for
+  emissions).
+* **Prediction**: the **forward algorithm** runs over the context window and gives α, the belief over
+  the tag of the last word. Then P(next word = w) = Σ_s' B(s',w) Σ_s A(s,s') α(s). If the window does
+  not start at the beginning of the sentence, the first state is drawn from the tag marginal instead
+  of π.
+* **Personalisation**: the author texts are untagged, so the HMM is adapted with **Baum-Welch**
+  (EM with the scaled forward-backward algorithm, 3 iterations). The general parameters act as a
+  Dirichlet prior (MAP adaptation, 2,000 pseudo-counts per distribution). The states keep their POS
+  meaning, and only the probabilities move towards the author's style.
+* **Viterbi** decoding is implemented as well. The demo uses it to display the most likely tag of
+  each typed word.
+
+### 4.2 Simple RNN, LSTM and GRU
+
+`Embedding(100) → recurrent layer(128) → Dropout(0.2) → Dense(10,000, softmax)`
+
+* **RNN**: a single tanh (Elman) recurrent layer. It is the simplest recurrent model and is exposed to
+  vanishing gradients.
+* **LSTM**: a memory cell with input, forget and output gates.
+* **GRU**: update and reset gates. It has fewer parameters than the LSTM and usually reaches similar
+  quality.
+
+### 4.3 Transformer
+
+`token + learned position embedding(128) → 2 × [LayerNorm → causal multi-head self-attention (4 heads) → residual → LayerNorm → feed-forward(256, GELU) → residual] → LayerNorm → last position → Dropout → Dense(10,000, softmax)`
+
+The causal mask lets each position attend only to earlier positions, as in a GPT-style decoder. The
+prediction is read from the last position, which has attended to the whole context.
+
+### 4.4 Training (neural models)
+
+* Loss: sparse categorical cross-entropy. Optimiser: Adam with gradient clipping (norm 1.0). Batch
+  size: 512.
+* **General model**: up to 10 epochs on Brown, learning rate 1e-3, early stopping on validation loss
+  (patience 2, best weights restored).
+* **Personalised model**: a copy of the general model fine-tuned on the author's training sentences
+  for up to 6 epochs at a lower learning rate (3e-4), with the same early stopping. This is transfer
+  learning: the general knowledge of English is kept and the style is learned on top of it.
+
+### 4.5 Baseline
+
+A frequency baseline always predicts the most frequent training words (*the*, *of*, *and*). Any useful
+model must beat it.
+
+## 5. Evaluation metrics
+
+* **Top-1 accuracy**: the first suggestion is the true next word.
+* **Top-3 accuracy**: the true word is among the three suggestions. This is the metric closest to the
+  user experience, since three suggestion buttons are shown.
+* **Perplexity**: exp of the average negative log-likelihood of the true word (lower is better).
+  It measures the whole distribution, not only the top guesses.
+* **Confusion matrix and macro precision / recall / F1** over the 15 most frequent test words.
+
+## 6. Results
+
+Every number below is on the held-out **test** sets. The full table, including macro precision and
+recall, is in [`results/metrics/metrics.md`](../results/metrics/metrics.md).
+
+### 6.1 General models on general English (Brown test set, 196k predictions)
+
+| Model | Parameters | Top-1 acc. | Top-3 acc. | Perplexity | Macro F1 (top-15 words) |
+|---|---:|---:|---:|---:|---:|
+| Frequency baseline | – | 0.072 | 0.166 | – | – |
+| HMM | 0.85 M | 0.109 | 0.217 | 408 | 0.053 |
+| RNN | 2.32 M | 0.174 | 0.289 | 237 | 0.178 |
+| LSTM | 2.41 M | 0.175 | 0.292 | 234 | 0.179 |
+| GRU | 2.38 M | 0.177 | 0.294 | 225 | 0.180 |
+| **Transformer** | 2.84 M | **0.179** | **0.300** | **212** | **0.188** |
+
+![Top-3 accuracy of every model family](../results/figures/comparison_top3_accuracy.png)
+
+### 6.2 Personalisation: general vs personalised model on each author
+
+Top-3 accuracy (general → personalised) and perplexity (general → personalised):
+
+| Model | Austen top-3 | Austen ppl | Chesterton top-3 | Chesterton ppl | Shakespeare top-3 | Shakespeare ppl |
+|---|---|---|---|---|---|---|
+| HMM | 0.176 → 0.208 | 434 → 218 | 0.209 → 0.224 | 393 → 255 | 0.153 → 0.163 | 1035 → 300 |
+| RNN | 0.234 → 0.292 | 342 → 126 | 0.272 → 0.301 | 283 → 154 | 0.184 → 0.225 | 1864 → 208 |
+| LSTM | 0.236 → 0.290 | 359 → 137 | 0.276 → 0.302 | 284 → 166 | 0.185 → 0.210 | 2169 → 305 |
+| GRU | 0.238 → 0.298 | 331 → 123 | 0.278 → 0.310 | 272 → 151 | 0.187 → 0.226 | 1943 → 223 |
+| **Transformer** | 0.242 → **0.314** | 320 → **105** | 0.281 → **0.318** | 260 → **131** | 0.184 → **0.244** | 1718 → **174** |
+
+![Perplexity, general vs personalised](../results/figures/personalisation_perplexity.png)
+
+![Perplexity of every model family](../results/figures/comparison_perplexity.png)
+
+### 6.3 Example completions (greedy decoding)
+
+| Prompt | Model | General | Austen | Shakespeare |
+|---|---|---|---|---|
+| *she was very* | Transformer | well known as a result of the same system… | much pleased with her | well |
+| *i do not think that* | Transformer | the whole thing is not to be a good deal of the | i have been so much acquainted with her | i am not a man |
+| *what is the* | Transformer | same thing | matter of the most agreeable young man who had been able to | most noble |
+| *my lord i* | RNN | had to be a good | am sure i have been so much to be sure of the | haue my selfe |
+| *what is the* | HMM | first | other | lord |
+
+All prompts and models are in [`results/metrics/examples.md`](../results/metrics/examples.md).
+
+### 6.4 Training
+
+![Training curves](../results/figures/training_curves.png)
+
+The neural models reach their best validation loss after 5–10 epochs on Brown (Transformer 5,
+RNN 7, GRU 8, LSTM 10), and early stopping restores those weights. After that point the training loss keeps falling while the validation loss
+stays flat, which is the start of over-fitting. The Transformer reaches the lowest validation loss
+and does so fastest (epoch 5).
+
+The HMM needs no gradient descent. The general model is estimated by counting in **2.5 s**, and each
+author adaptation (3 Baum-Welch iterations) takes 8–40 s on a CPU. The neural general models take
+about 5–6 minutes on an NVIDIA GTX 1650 GPU (GRU, Transformer) and 1–1.5 hours on the CPU (RNN,
+LSTM; the CPU runs were also slowed by memory pressure, so their times are not comparable).
+
+![HMM transition matrix](../results/figures/hmm_transitions.png)
+
+The learned HMM transitions are good English grammar. A determiner (`AT`) is followed by a noun 52 %
+of the time and by an adjective 22 %. A possessive pronoun (`PP$`) behaves like a determiner. A
+subject pronoun (`PPS`, *he*/*she*) is followed by a past-tense verb 34 % of the time. Nouns end a
+sentence about 14 % of the time.
+
+## 7. Discussion
+
+**1. Every model beats the baseline, and the neural models beat the HMM by a wide margin.**
+The HMM only knows which *kind* of word comes next. Its prediction passes through one of 84 tag
+states, so it cannot tell that *very* is likely after *she was* while *house* is not. It ends up
+predicting the most frequent word of the predicted tag (*the first*, *the other*, *the man*). The
+neural models condition on the actual words, which nearly halves perplexity (408 → 212–237) and
+raises top-3 accuracy from 0.22 to about 0.30.
+
+**2. The Transformer is the best model on every test set.**
+Self-attention lets the last position look at every earlier word directly, instead of through a
+compressed recurrent state. Its lead is small on general English (0.300 vs 0.294 top-3) but grows
+after personalisation (Austen perplexity 105 vs 123 for the GRU; Shakespeare top-3 0.244 vs 0.226).
+It also produces the most author-like text: *"much pleased with her"*, *"so much acquainted with
+her"* and *"the most agreeable young man"* are typical Austen.
+
+**3. RNN, LSTM and GRU are almost tied.**
+The gates of the LSTM and GRU exist to carry information over long distances and to fight vanishing
+gradients. With a context of only 5 words, a simple RNN has no long-range problem, so the gates help
+little: the difference is 0.005 top-3 accuracy. The GRU is slightly better than the LSTM everywhere.
+It has fewer parameters to adapt, which matters most on the smallest dataset (Shakespeare, 3,204
+training sentences), where the LSTM adapts the least (perplexity 305 vs 223).
+
+**4. Personalisation always helps, and most where the style is furthest from general English.**
+Every model family improves on every author. For Austen and Chesterton, perplexity falls by a factor
+of 1.5–3. For Shakespeare it falls by a factor of 3.5–11. His Early Modern English (*haue*, *selfe*,
+*thou*, *my lord*) is almost absent from Brown, so the general models are very surprised by it
+(perplexity up to 2,169), and fine-tuning gives the largest gain. Even the HMM, which never sees a tag
+for these texts, learns the author's vocabulary through Baum-Welch: its Shakespeare model completes
+almost every prompt with *lord*.
+
+**5. Top-3 accuracy is the most relevant metric for the user.**
+About one word in three (0.24–0.32) is among the three suggestions of the personalised Transformer,
+so a user can accept a suggestion instead of typing roughly a third of the time. The top-15 confusion
+matrices (`results/confusion/`) show where the rest goes. The model over-predicts *the*, the single
+most frequent word: true *his* (72 %), *it* (61 %), *he* (53 %) and *a* (52 %) are all most often
+predicted as *the*. The model knows a determiner or pronoun comes next but cannot tell which one.
+*and* is often confused with the end of the sentence (38 %): after a complete clause, both are
+plausible. The words with clear contexts are recognised well (*the* 76 %, *of* 71 % recall).
+
+## 8. Limitations and future work
+
+* **Short context.** A 5-word window keeps all five models comparable, but it limits the models that
+  could use more context (LSTM, GRU, and especially the Transformer). A longer window or full-sentence
+  training is the most promising improvement.
+* **Greedy decoding** repeats frequent phrases (*the world*, *a man*). Beam search or nucleus sampling
+  would give more varied completions.
+* **Authors stand in for users.** Real personalisation would adapt continuously from a user's own
+  messages, with far less data than three novels.
+* **Word-level vocabulary.** Words outside the 10,000-word vocabulary can never be suggested;
+  sub-word tokenization (BPE) would remove that limit.
+* **One run per model.** Results come from a single seed. The small gaps between RNN, LSTM and GRU
+  are within what different seeds could change.
+* **Combining models.** The HMM's grammatical view and the neural models' word view are
+  complementary, so interpolating their probabilities is a natural next experiment.
+
+## 9. Conclusion
+
+All five model families required by the course were built, trained and evaluated on the same
+predictive-text task. The ranking is clear: **Transformer > GRU ≈ LSTM ≈ RNN ≫ HMM > frequency
+baseline**. Personalisation by fine-tuning (neural models) or by Baum-Welch (HMM) improves every
+model on every author. It cuts perplexity by up to 11× and turns generic suggestions into ones that
+follow the user's own style. The interactive demo (`streamlit run app.py`) lets you type with any
+model family and writing style and compare them side by side.

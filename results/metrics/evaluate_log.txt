@@ -1,0 +1,79 @@
+Rebuilding the same train/test splits ...
+hmm         trained_on=general      tested_on=general      acc=0.109 top3=0.217 ppl=407.6
+hmm         trained_on=general      tested_on=austen       acc=0.074 top3=0.176 ppl=434.5
+hmm         trained_on=general      tested_on=chesterton   acc=0.099 top3=0.209 ppl=393.1
+hmm         trained_on=general      tested_on=shakespeare  acc=0.063 top3=0.153 ppl=1034.9
+hmm         trained_on=austen       tested_on=austen       acc=0.095 top3=0.208 ppl=218.4
+hmm         trained_on=chesterton   tested_on=chesterton   acc=0.106 top3=0.224 ppl=254.8
+hmm         trained_on=shakespeare  tested_on=shakespeare  acc=0.080 top3=0.163 ppl=299.6
+rnn         trained_on=general      tested_on=general      acc=0.174 top3=0.289 ppl=237.2
+rnn         trained_on=general      tested_on=austen       acc=0.119 top3=0.234 ppl=342.2
+rnn         trained_on=general      tested_on=chesterton   acc=0.147 top3=0.272 ppl=283.1
+rnn         trained_on=general      tested_on=shakespeare  acc=0.100 top3=0.184 ppl=1863.9
+rnn         trained_on=austen       tested_on=austen       acc=0.157 top3=0.292 ppl=125.9
+rnn         trained_on=chesterton   tested_on=chesterton   acc=0.169 top3=0.301 ppl=154.4
+rnn         trained_on=shakespeare  tested_on=shakespeare  acc=0.125 top3=0.225 ppl=207.9
+lstm        trained_on=general      tested_on=general      acc=0.175 top3=0.292 ppl=234.0
+lstm        trained_on=general      tested_on=austen       acc=0.125 top3=0.236 ppl=358.7
+lstm        trained_on=general      tested_on=chesterton   acc=0.151 top3=0.276 ppl=283.6
+lstm        trained_on=general      tested_on=shakespeare  acc=0.096 top3=0.185 ppl=2169.4
+lstm        trained_on=austen       tested_on=austen       acc=0.156 top3=0.290 ppl=137.4
+lstm        trained_on=chesterton   tested_on=chesterton   acc=0.167 top3=0.302 ppl=165.7
+lstm        trained_on=shakespeare  tested_on=shakespeare  acc=0.116 top3=0.210 ppl=305.0
+gru         trained_on=general      tested_on=general      acc=0.177 top3=0.294 ppl=224.6
+gru         trained_on=general      tested_on=austen       acc=0.126 top3=0.238 ppl=331.1
+gru         trained_on=general      tested_on=chesterton   acc=0.151 top3=0.278 ppl=272.1
+gru         trained_on=general      tested_on=shakespeare  acc=0.100 top3=0.187 ppl=1942.7
+gru         trained_on=austen       tested_on=austen       acc=0.162 top3=0.298 ppl=123.0
+gru         trained_on=chesterton   tested_on=chesterton   acc=0.174 top3=0.310 ppl=150.8
+gru         trained_on=shakespeare  tested_on=shakespeare  acc=0.127 top3=0.226 ppl=222.5
+transformer trained_on=general      tested_on=general      acc=0.179 top3=0.300 ppl=212.0
+transformer trained_on=general      tested_on=austen       acc=0.129 top3=0.242 ppl=320.4
+transformer trained_on=general      tested_on=chesterton   acc=0.153 top3=0.281 ppl=259.6
+transformer trained_on=general      tested_on=shakespeare  acc=0.093 top3=0.184 ppl=1718.2
+transformer trained_on=austen       tested_on=austen       acc=0.172 top3=0.314 ppl=105.4
+transformer trained_on=chesterton   tested_on=chesterton   acc=0.178 top3=0.318 ppl=131.2
+transformer trained_on=shakespeare  tested_on=shakespeare  acc=0.139 top3=0.244 ppl=174.0
+
+  model_type  trained_on   tested_on      n  accuracy  top3_accuracy  perplexity  macro_precision  macro_recall  macro_f1      params  train_seconds
+   baseline     general     general 196131     0.072          0.166         NaN              NaN           NaN       NaN         NaN            NaN
+   baseline     general      austen  72277     0.034          0.106         NaN              NaN           NaN       NaN         NaN            NaN
+   baseline     general  chesterton  42062     0.060          0.146         NaN              NaN           NaN       NaN         NaN            NaN
+   baseline     general shakespeare  12622     0.038          0.128         NaN              NaN           NaN       NaN         NaN            NaN
+        hmm     general     general 196131     0.109          0.217     407.589            0.071         0.124     0.053  847140.000          2.539
+        hmm     general      austen  72277     0.074          0.176     434.477            0.078         0.175     0.079  847140.000          2.539
+        hmm     general  chesterton  42062     0.099          0.209     393.118            0.067         0.125     0.053  847140.000          2.539
+        hmm     general shakespeare  12622     0.063          0.153    1034.912            0.034         0.084     0.037  847140.000          2.539
+        hmm      austen      austen  72277     0.095          0.208     218.445            0.089         0.237     0.097  847140.000         39.336
+        hmm  chesterton  chesterton  42062     0.106          0.224     254.819            0.079         0.147     0.064  847140.000         26.601
+        hmm shakespeare shakespeare  12622     0.080          0.163     299.584            0.055         0.097     0.047  847140.000          8.113
+        rnn     general     general 196131     0.174          0.289     237.202            0.165         0.265     0.178 2319312.000       3640.887
+        rnn     general      austen  72277     0.119          0.234     342.167            0.116         0.250     0.141 2319312.000       3640.887
+        rnn     general  chesterton  42062     0.147          0.272     283.084            0.159         0.231     0.148 2319312.000       3640.887
+        rnn     general shakespeare  12622     0.100          0.184    1863.911            0.098         0.164     0.095 2319312.000       3640.887
+        rnn      austen      austen  72277     0.157          0.292     125.939            0.154         0.350     0.201 2319312.000       1234.662
+        rnn  chesterton  chesterton  42062     0.169          0.301     154.359            0.188         0.276     0.183 2319312.000       3931.886
+        rnn shakespeare shakespeare  12622     0.125          0.225     207.873            0.104         0.217     0.117 2319312.000        267.183
+       lstm     general     general 196131     0.175          0.292     233.970            0.207         0.268     0.179 2407248.000       5058.874
+       lstm     general      austen  72277     0.125          0.236     358.732            0.130         0.271     0.151 2407248.000       5058.874
+       lstm     general  chesterton  42062     0.151          0.276     283.635            0.208         0.243     0.154 2407248.000       5058.874
+       lstm     general shakespeare  12622     0.096          0.185    2169.417            0.128         0.158     0.089 2407248.000       5058.874
+       lstm      austen      austen  72277     0.156          0.290     137.403            0.151         0.355     0.199 2407248.000        778.232
+       lstm  chesterton  chesterton  42062     0.167          0.302     165.734            0.195         0.275     0.178 2407248.000        431.914
+       lstm shakespeare shakespeare  12622     0.116          0.210     305.022            0.145         0.206     0.099 2407248.000        127.083
+        gru     general     general 196131     0.177          0.294     224.560            0.182         0.265     0.180 2378320.000        275.544
+        gru     general      austen  72277     0.126          0.238     331.146            0.140         0.260     0.150 2378320.000        275.544
+        gru     general  chesterton  42062     0.151          0.278     272.138            0.164         0.228     0.153 2378320.000        275.544
+        gru     general shakespeare  12622     0.100          0.187    1942.708            0.098         0.162     0.093 2378320.000        275.544
+        gru      austen      austen  72277     0.162          0.298     122.983            0.158         0.352     0.207 2378320.000         62.151
+        gru  chesterton  chesterton  42062     0.174          0.310     150.787            0.189         0.284     0.194 2378320.000         35.426
+        gru shakespeare shakespeare  12622     0.127          0.226     222.507            0.109         0.218     0.117 2378320.000         10.855
+transformer     general     general 196131     0.179          0.300     212.039            0.193         0.268     0.188 2835856.000        380.398
+transformer     general      austen  72277     0.129          0.242     320.409            0.138         0.276     0.154 2835856.000        380.398
+transformer     general  chesterton  42062     0.153          0.281     259.649            0.180         0.249     0.167 2835856.000        380.398
+transformer     general shakespeare  12622     0.093          0.184    1718.222            0.091         0.165     0.099 2835856.000        380.398
+transformer      austen      austen  72277     0.172          0.314     105.386            0.176         0.356     0.225 2835856.000        117.053
+transformer  chesterton  chesterton  42062     0.178          0.318     131.243            0.190         0.299     0.209 2835856.000         66.254
+transformer shakespeare shakespeare  12622     0.139          0.244     174.037            0.129         0.245     0.139 2835856.000         20.191
+
+Results written to results/

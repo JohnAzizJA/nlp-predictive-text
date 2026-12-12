@@ -63,8 +63,9 @@ with st.sidebar:
     st.caption(MODEL_DESCRIPTIONS[kind])
     style = st.selectbox("Writing style (user profile)", config.STYLES, format_func=STYLE_LABELS.get)
     k = st.slider("Number of suggestions", 1, 5, config.TOP_K)
-    compare = st.radio("Compare with", ["nothing", "the general model", "all model families"],
-                       index=1 if style != "general" else 0)
+    # Fixed default + key: a default that depends on `style` would reset the user's choice.
+    compare = st.radio("Compare with", ["nothing", "the general model", "all model families"], index=1,
+                       key="compare", help="'the general model' has no effect when the style is already general.")
     st.caption("Personalised models = the general model adapted to one author's text "
                "(fine-tuning for neural models, Baum-Welch for the HMM).")
 
@@ -97,7 +98,7 @@ with tab_demo:
                 btn_cols = st.columns(max(len(suggestions), 1))
                 for i, (word, prob) in enumerate(suggestions):
                     btn_cols[i].button(f"{word}  ·  {prob:.0%}", key=f"{kk}_{s}_{i}", on_click=append_word,
-                                       args=(word,), use_container_width=True)
+                                       args=(word,), width="stretch")
                 completion = predictor.complete(text)
                 st.markdown(f"**Sentence completion:** {text}**_{completion}_**")
                 st.button("Accept completion", key=f"accept_{kk}_{s}", on_click=append_completion, args=(completion,))
@@ -116,7 +117,7 @@ with tab_results:
     else:
         df = pd.read_csv(metrics_file)
         st.subheader("Test-set metrics")
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width="stretch", hide_index=True)
         fig = config.FIGURES_DIR
         for name, caption in [
             ("comparison_top3_accuracy.png", "Top-3 accuracy: all model families"),
