@@ -135,6 +135,38 @@ def plot_confusion(y_true, y_pred, labels, vocab, title, path):
     _save(fig, path)
 
 
+def plot_context_seed(agg: pd.DataFrame, path):
+    """Top-3 accuracy, context 5 vs 20, one panel per test set.
+
+    Dot plot (differences are a few points, so the axis does not start at zero); the error bar is
+    the standard deviation over seeds. Exact values are in results/experiments/summary.md.
+    """
+    tests = [t for t in config.STYLES if t in set(agg.tested_on)]
+    kinds = [k for k in config.MODEL_TYPES if k in set(agg.model_type)]
+    contexts = sorted(set(agg.context))
+    colors, markers = [GENERAL_COLOR, PERSONAL_COLOR, "#00b894"], ["o", "s", "D"]
+    fig, axes = plt.subplots(1, len(tests), figsize=(4.2 * len(tests), 4.0), squeeze=False)
+    offset, x = 0.36 / max(len(contexts) - 1, 1), np.arange(len(kinds))
+    for ax, test in zip(axes[0], tests):
+        for i, ctx in enumerate(contexts):
+            sub = agg[(agg.tested_on == test) & (agg.context == ctx)].set_index("model_type")
+            means = [sub.top3_mean.get(k, np.nan) for k in kinds]
+            stds = [sub.top3_std.get(k, 0.0) for k in kinds]
+            ax.errorbar(x + (i - (len(contexts) - 1) / 2) * offset, means, yerr=stds, fmt=markers[i], markersize=8,
+                        color=colors[i], ecolor=colors[i], elinewidth=2, capsize=4, label=f"context = {ctx} words",
+                        markeredgecolor="white", markeredgewidth=1.5)
+        ax.set_xticks(x, [MODEL_LABELS[k] for k in kinds], rotation=30)
+        ax.set_xlim(-0.6, len(kinds) - 0.4)
+        title = "Brown (general models)" if test == "general" else f"{test.capitalize()} (personalised)"
+        ax.set_title(title, color=TEXT, loc="left")
+        _style_axes(ax)
+    axes[0][0].set_ylabel("Top-3 accuracy (mean ± std over seeds)")
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, labelcolor=TEXT_2, loc="upper center", ncol=len(contexts))
+    plt.tight_layout(rect=(0, 0, 1, 0.9))
+    _save(fig, path)
+
+
 def plot_hmm_transitions(hmm, path, top_n: int = 15):
     """Transition probabilities between the most frequent hidden states (POS tags)."""
     order = [i for i in np.argsort(hmm.prior)[::-1] if hmm.tags[i] != "<EOS>"][:top_n]

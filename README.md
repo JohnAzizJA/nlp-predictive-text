@@ -58,6 +58,7 @@ uv run python -m predictive_text.train --models hmm gru # only some families
 uv run python -m predictive_text.train --resume         # continue an interrupted run
 uv run python -m predictive_text.train --quick          # 2-minute smoke test of the whole pipeline
 uv run python -m predictive_text.evaluate               # metrics, confusion matrices, figures → results/
+uv run python -m predictive_text.experiments            # context 5 vs 20 x 3 seeds → results/experiments/
 uv run streamlit run app.py                             # interactive demo
 uv run pytest                                           # unit tests
 ```
@@ -80,13 +81,15 @@ predictive_text/                 the Python package
 │   ├── metrics.py               accuracy, top-k, perplexity, baseline, macro P/R/F1
 │   └── plots.py                 all report figures
 ├── train.py                     CLI: training
-└── evaluate.py                  CLI: evaluation
+├── evaluate.py                  CLI: evaluation
+└── experiments.py               CLI: context-length x seed robustness experiments
 app.py                           Streamlit demo
 tests/                           pytest unit tests (preprocessing, HMM, neural models, predictor)
 results/
 ├── metrics/                     metrics.csv / .md, examples.md, training histories and logs
 ├── figures/                     model comparison, personalisation gain, training curves, HMM transitions
-└── confusion/                   confusion matrices + per-word classification reports
+├── confusion/                   confusion matrices + per-word classification reports
+└── experiments/                 context x seed runs (runs.csv) and mean ± std summary
 report/report.md                 project report
 models/                          trained weights + vocab.json (generated, not in git)
 ```
