@@ -21,12 +21,21 @@ dependencies = [
     "streamlit>=1.29",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = ["pytest>=7"]
 
 [project.scripts]
 predictive-text-train = "predictive_text.train:main"
 predictive-text-evaluate = "predictive_text.evaluate:main"
+
+# ---- uv: CUDA build of PyTorch on Windows/Linux (NVIDIA GPU), default build elsewhere --------
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
 
 [tool.setuptools.packages.find]
 include = ["predictive_text*"]

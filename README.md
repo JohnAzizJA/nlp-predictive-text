@@ -35,9 +35,16 @@ raw text ─► cleaning (lowercase, regex) ─► sentence + word tokenization 
 
 ## Setup
 
+The project is managed with [uv](https://docs.astral.sh/uv/). Python version, dependencies and the
+lockfile (`uv.lock`) are all in the repo:
+
 ```bash
-pip install -r requirements.txt        # or:  pip install -e ".[dev]"
+uv sync                                # creates .venv with the exact locked versions
 ```
+
+On Windows and Linux, uv installs the **CUDA 12.8 build of PyTorch**, so training runs on an NVIDIA
+GPU when one is present and falls back to CPU otherwise. Without uv, `pip install -r requirements.txt`
+also works (CPU build of PyTorch).
 
 The NLTK data (`brown`, `gutenberg`, `punkt`, `punkt_tab`) downloads automatically on first run.
 Keras uses the **PyTorch** backend by default (set in `predictive_text/config.py`). Set
@@ -46,13 +53,13 @@ Keras uses the **PyTorch** backend by default (set in `predictive_text/config.py
 ## Usage
 
 ```bash
-python -m predictive_text.train                    # train all 5 families, general + 3 personalised each
-python -m predictive_text.train --models hmm gru   # only some families
-python -m predictive_text.train --resume           # continue an interrupted run
-python -m predictive_text.train --quick            # 2-minute smoke test of the whole pipeline
-python -m predictive_text.evaluate                 # metrics, confusion matrices, figures → results/
-streamlit run app.py                               # interactive demo
-python -m pytest                                   # unit tests
+uv run python -m predictive_text.train                  # train all 5 families, general + 3 personalised each
+uv run python -m predictive_text.train --models hmm gru # only some families
+uv run python -m predictive_text.train --resume         # continue an interrupted run
+uv run python -m predictive_text.train --quick          # 2-minute smoke test of the whole pipeline
+uv run python -m predictive_text.evaluate               # metrics, confusion matrices, figures → results/
+uv run streamlit run app.py                             # interactive demo
+uv run pytest                                           # unit tests
 ```
 
 ## Project structure
