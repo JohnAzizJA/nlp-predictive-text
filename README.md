@@ -1,65 +1,91 @@
-# Predictive Text — Sentence Autocomplete with LSTM / GRU
+# Predictive Text: Sentence Autocomplete with HMM, RNN, LSTM, GRU and Transformer
 
 NLP course project #9. Given what a user has typed so far, the system **suggests the next word**,
-**completes the word being typed**, and **completes the whole sentence**. A general language model
-is first trained on general English, then **fine-tuned on a specific user's writing** so the
-suggestions follow that user's style.
+**completes the word being typed**, and **completes the whole sentence**. Five language-model
+families are built and compared on exactly the same task. Each is first trained on general English
+and then **personalised to one user's writing style**.
 
 | | |
 |---|---|
-| **Techniques** | LSTM and GRU recurrent neural networks (Keras) |
-| **General dataset** | Brown corpus (NLTK) — ~57k sentences, 1.16M words, 15 genres |
-| **User-style datasets** | Project Gutenberg (NLTK): Jane Austen, G. K. Chesterton, William Shakespeare — 3 books each; every author plays the role of one "user" |
-| **Split** | 80 % train / 20 % test by sentence; 10 % of train used for validation (early stopping) |
-| **Metrics** | Top-1 accuracy, Top-3 accuracy, confusion matrix, precision / recall / F1, perplexity |
+| **Models** | Hidden Markov Model · simple RNN · LSTM · GRU · Transformer |
+| **General dataset** | Brown corpus (NLTK): ~56k sentences, 15 genres, POS-tagged |
+| **User-style datasets** | Project Gutenberg (NLTK): Jane Austen, G. K. Chesterton, William Shakespeare, 3 books each. Each author plays one "user" |
+| **Task** | previous 5 words → next word (10k-word vocabulary) |
+| **Split** | 80 % train / 20 % test by sentence; 10 % of train held out for validation (early stopping) |
+| **Metrics** | Top-1 and Top-3 accuracy, perplexity, confusion matrix, macro precision / recall / F1 |
+
+## The five models
+
+| Model | How it predicts the next word | How it is personalised |
+|---|---|---|
+| **HMM** | Hidden states are 84 Brown POS tags and observations are words. The forward algorithm gives the tag belief after the context, then `P(w) = Σ P(w \| tag') P(tag' \| tag) α(tag)` | MAP **Baum-Welch** (EM) on the author's untagged text, with the general HMM as prior |
+| **RNN** | Embedding(100) → SimpleRNN(128) → softmax | fine-tuning at a lower learning rate |
+| **LSTM** | Embedding(100) → LSTM(128) → softmax | fine-tuning |
+| **GRU** | Embedding(100) → GRU(128) → softmax | fine-tuning |
+| **Transformer** | token + position embedding(128) → 2 causal self-attention blocks (4 heads) → last position → softmax | fine-tuning |
 
 ## Pipeline
 
 ```
-raw text ─► cleaning (lowercase, regex) ─► sentence + word tokenization ─► vocabulary (10k, <unk>)
-        ─► sliding window: 5 previous words → next word ─► Embedding(100) → LSTM|GRU(128) → Dropout → Dense softmax
-        ─► train on Brown (general model) ─► fine-tune per author (personalised models)
-        ─► evaluate on held-out test sentences ─► Streamlit demo
+raw text ─► cleaning (lowercase, regex) ─► sentence + word tokenization ─► vocabulary (10k, <unk>, <eos>)
+        ─► sliding window: 5 previous words → next word
+        ─► train on Brown (general models)  ─► adapt per author (personalised models)
+        ─► evaluate on held-out test sentences ─► figures + report ─► Streamlit demo
 ```
 
 ## Setup
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt        # or:  pip install -e ".[dev]"
 ```
 
-The NLTK corpora (`brown`, `gutenberg`, `punkt_tab`) download automatically on first run.
-Keras uses the **PyTorch** backend by default (set in `src/config.py`); set `KERAS_BACKEND=tensorflow` to use TensorFlow instead.
+The NLTK data (`brown`, `gutenberg`, `punkt`, `punkt_tab`) downloads automatically on first run.
+Keras uses the **PyTorch** backend by default (set in `predictive_text/config.py`). Set
+`KERAS_BACKEND=tensorflow` to use TensorFlow instead.
 
 ## Usage
 
 ```bash
-python -m src.train            # train general + personalised LSTM and GRU models (~2 h on CPU)
-python -m src.train --quick    # 1-minute smoke test of the whole pipeline
-python -m src.evaluate         # metrics, confusion matrices and charts → results/
-streamlit run app.py           # interactive demo
-python -m pytest               # unit tests
+python -m predictive_text.train                    # train all 5 families, general + 3 personalised each
+python -m predictive_text.train --models hmm gru   # only some families
+python -m predictive_text.train --resume           # continue an interrupted run
+python -m predictive_text.train --quick            # 2-minute smoke test of the whole pipeline
+python -m predictive_text.evaluate                 # metrics, confusion matrices, figures → results/
+streamlit run app.py                               # interactive demo
+python -m pytest                                   # unit tests
 ```
 
 ## Project structure
 
 ```
-src/
-  config.py       paths, dataset choice, hyper-parameters
-  preprocess.py   cleaning, tokenization, Vocabulary, sliding-window samples
-  data.py         corpus loading and train/val/test split
-  model.py        LSTM / GRU model definition
-  train.py        general training + per-author fine-tuning
-  evaluate.py     test-set metrics, confusion matrices, charts, example completions
-  predict.py      Predictor: suggest() and complete()
-app.py            Streamlit demo
-tests/            pytest unit tests
-results/          metrics, figures (generated)
-models/           trained models + vocab.json (generated, not in git)
-report/           project report and presentation
+predictive_text/                 the Python package
+├── config.py                    paths, datasets, hyper-parameters of every model
+├── data/
+│   ├── corpora.py               Brown (with POS tags) + Gutenberg loading, train/val/test split
+│   └── preprocessing.py         cleaning, tokenization, Vocabulary, sliding-window samples
+├── models/
+│   ├── __init__.py              registry: model_path / load_model / save_model
+│   ├── hmm.py                   HMM: supervised MLE, Baum-Welch adaptation, forward, Viterbi
+│   ├── neural.py                RNN / LSTM / GRU / Transformer builders
+│   └── layers.py                Transformer layers (position embedding, attention block)
+├── inference/predictor.py       Predictor: suggest() and complete(), works with every family
+├── evaluation/
+│   ├── metrics.py               accuracy, top-k, perplexity, baseline, macro P/R/F1
+│   └── plots.py                 all report figures
+├── train.py                     CLI: training
+└── evaluate.py                  CLI: evaluation
+app.py                           Streamlit demo
+tests/                           pytest unit tests (preprocessing, HMM, neural models, predictor)
+results/
+├── metrics/                     metrics.csv / .md, examples.md, training histories and logs
+├── figures/                     model comparison, personalisation gain, training curves, HMM transitions
+└── confusion/                   confusion matrices + per-word classification reports
+report/report.md                 project report
+models/                          trained weights + vocab.json (generated, not in git)
 ```
 
 ## Results
 
-See [`results/metrics.md`](results/metrics.md) and the figures in `results/`, and the full discussion in
-[`report/report.md`](report/report.md).
+See [`report/report.md`](report/report.md) for the full discussion,
+[`results/metrics/metrics.md`](results/metrics/metrics.md) for every number, and the figures in
+[`results/figures/`](results/figures/).

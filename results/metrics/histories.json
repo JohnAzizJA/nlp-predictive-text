@@ -1,0 +1,14 @@
+{
+ "hmm_general": {
+  "seconds": 2.538841724395752
+ },
+ "hmm_austen": {
+  "seconds": 39.33648657798767
+ },
+ "hmm_chesterton": {
+  "seconds": 26.60119891166687
+ },
+ "hmm_shakespeare": {
+  "seconds": 8.11271357536316
+ }
+}

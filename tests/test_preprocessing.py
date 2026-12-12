@@ -1,7 +1,7 @@
 import numpy as np
 
-from src.data import split_dataset
-from src.preprocess import EOS, PAD, UNK, Vocabulary, clean_text, encode_context, make_sequences, tokenize
+from predictive_text.data.corpora import simplify_brown_tag, split_dataset, tokenize_tagged
+from predictive_text.data.preprocessing import EOS, PAD, UNK, Vocabulary, clean_text, encode_context, make_sequences, tokenize
 
 
 def test_clean_text_lowercases_and_removes_brackets():
@@ -66,3 +66,10 @@ def test_split_is_disjoint_complete_and_deterministic():
     assert sum(map(len, keys)) == 1000
     assert not (keys[0] & keys[2]) and not (keys[1] & keys[2]) and not (keys[0] & keys[1])
     assert len(s1["test"]) == 200
+
+
+def test_brown_tags_are_simplified_and_aligned_with_tokens():
+    assert simplify_brown_tag("NN-TL") == "NN" and simplify_brown_tag("FW-NN") == "FW" and simplify_brown_tag("--") == "--"
+    tokens, tags = tokenize_tagged([("The", "AT"), ("well-known", "JJ"), (",", ","), ("1960", "CD"), ("Mr.", "NP-TL")])
+    assert tokens == ["the", "well", "known", "mr"]
+    assert tags == ["AT", "JJ", "JJ", "NP"]

@@ -1,5 +1,6 @@
+# Runtime + test dependencies (same as pyproject.toml). Install with:  pip install -r requirements.txt
 keras>=3.0
-torch>=2.1          # Keras backend (CPU build is enough)
+torch>=2.1          # Keras backend (the CPU build is enough)
 nltk>=3.8
 numpy
 pandas
@@ -8,4 +9,4 @@ matplotlib
 seaborn
 tabulate
 streamlit>=1.29
-pytest
+pytest>=7

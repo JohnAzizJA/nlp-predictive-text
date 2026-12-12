@@ -222,7 +222,5 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Project
+# Project: trained weights are large and reproducible with `python -m predictive_text.train`
 models/
-train_log.txt
-report/

@@ -1,13 +1,15 @@
-"""Inference: next-word suggestions and sentence completion."""
+"""Inference: next-word suggestions, word completion and sentence completion.
+
+Works with any model family (HMM, RNN, LSTM, GRU, Transformer): it only needs
+`model.predict_on_batch(context_ids)` to return next-word probabilities.
+"""
 import re
 
-from src import config
-
-import keras
 import numpy as np
 
-from src.model import model_path
-from src.preprocess import PAD, UNK, EOS, Vocabulary, encode_context, tokenize
+from predictive_text import config
+from predictive_text.data.preprocessing import EOS, PAD, UNK, Vocabulary, encode_context, tokenize
+from predictive_text.models import load_model
 
 _ENDS_IN_WORD = re.compile(r"[A-Za-z']$")
 
@@ -23,8 +25,7 @@ class Predictor:
     @classmethod
     def load(cls, kind: str = "lstm", style: str = "general") -> "Predictor":
         vocab = Vocabulary.load(config.MODELS_DIR / "vocab.json")
-        model = keras.models.load_model(model_path(kind, style))
-        return cls(model, vocab)
+        return cls(load_model(kind, style), vocab)
 
     # ------------------------------------------------------------------ helpers
     def next_word_probs(self, context_tokens: list[str]) -> np.ndarray:
