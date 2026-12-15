@@ -13,11 +13,10 @@ import argparse
 import json
 import time
 
-from predictive_text import config
-
 import keras
 import numpy as np
 
+from predictive_text import config
 from predictive_text.data.corpora import load_all_splits, load_general_splits
 from predictive_text.data.preprocessing import Vocabulary, make_sequences
 from predictive_text.models import HMMLanguageModel, is_trained, load_model, save_model
@@ -106,7 +105,6 @@ def main():
     parser.add_argument("--resume", action="store_true", help="skip models that already exist in models/")
     args = parser.parse_args()
 
-    keras.utils.set_random_seed(config.SEED)
     np.set_printoptions(precision=3)
     for d in (config.MODELS_DIR, config.METRICS_DIR):
         d.mkdir(parents=True, exist_ok=True)
@@ -131,6 +129,7 @@ def main():
 
     arrays = None
     for kind in args.models:
+        keras.utils.set_random_seed(config.SEED)  # per family: --resume gives the same result as a full run
         if kind == "hmm":
             train_hmm(datasets, vocab, args.quick, args.resume, histories)
         else:

@@ -4,7 +4,7 @@
   tag; the tags are the hidden states of the HMM (neural models ignore them).
 * User styles: three Project Gutenberg authors, three books each.
 """
-from functools import lru_cache
+from functools import cache, lru_cache
 
 import nltk
 from sklearn.model_selection import train_test_split
@@ -59,7 +59,7 @@ def load_general_tagged() -> tuple[tuple[Sentence, list[str]], ...]:
     return tuple(p for p in pairs if len(p[0]) >= 2)
 
 
-@lru_cache(maxsize=None)
+@cache
 def load_author_corpus(author: str) -> tuple[Sentence, ...]:
     """All Gutenberg books of one author, sentence-split and tokenized."""
     ensure_nltk_data()

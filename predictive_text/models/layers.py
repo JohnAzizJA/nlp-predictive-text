@@ -2,10 +2,10 @@
 
 All layers are registered as serializable so `.keras` files reload without extra arguments.
 """
-from predictive_text import config  # noqa: F401  (sets KERAS_BACKEND before keras is imported)
-
 import keras
 from keras import layers, ops
+
+from predictive_text import config  # noqa: F401  (sets KERAS_BACKEND before keras is imported)
 
 _PACKAGE = "predictive_text"
 

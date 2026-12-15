@@ -1,6 +1,6 @@
 """Predictive text: next-word suggestion and sentence completion.
 
-Five language-model families are compared on the same task (previous 5 words -> next word):
+Five language-model families are compared on the same task (previous words -> next word):
 HMM, simple RNN, LSTM, GRU and Transformer. Each is trained on general English (Brown)
 and then personalised to one "user" (a Gutenberg author).
 """

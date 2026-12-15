@@ -70,7 +70,7 @@ class HMMLanguageModel:
         pi_c, A_c, B_c = np.zeros(S), np.zeros((S, S)), np.zeros((S, V))
         for tokens, sent_tags in tagged_sentences:
             states = [index.get(t, index.get(RARE_TAG)) for t in sent_tags] + [eos_state]
-            words = vocab.encode(tokens) + [vocab.eos_id]
+            words = [*vocab.encode(tokens), vocab.eos_id]
             pi_c[states[0]] += 1
             np.add.at(A_c, (states[:-1], states[1:]), 1)
             np.add.at(B_c, (states, words), 1)
@@ -90,7 +90,7 @@ class HMMLanguageModel:
         """MAP Baum-Welch on untagged sentences; returns a new, personalised HMM."""
         general = (self.pi.copy(), self.A.copy(), self.B.copy(), self.prior.copy())
         model = HMMLanguageModel(self.tags, *general, self.pad_id, self.eos_id)
-        observations = [np.asarray(vocab.encode(s) + [vocab.eos_id]) for s in sentences if s]
+        observations = [np.asarray([*vocab.encode(s), vocab.eos_id]) for s in sentences if s]
         for it in range(iterations):
             pi_e, A_e, B_e, log_lik = model._expected_counts(observations)
             # Dirichlet prior = prior_weight pseudo-observations distributed like the general model

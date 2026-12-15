@@ -1,10 +1,8 @@
+import keras
 import numpy as np
 import pytest
 
-from predictive_text import config  # noqa: F401  (sets the Keras backend)
-
-import keras
-
+from predictive_text import config
 from predictive_text.data.preprocessing import Vocabulary, make_sequences
 from predictive_text.evaluation.metrics import evaluate_model, frequency_baseline, top_classes
 from predictive_text.inference.predictor import Predictor

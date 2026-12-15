@@ -17,12 +17,11 @@ Usage:
 import argparse
 import time
 
-from predictive_text import config
-
 import keras
 import numpy as np
 import pandas as pd
 
+from predictive_text import config
 from predictive_text.data.corpora import load_all_splits
 from predictive_text.data.preprocessing import Vocabulary, make_sequences
 from predictive_text.evaluation.metrics import evaluate_model
@@ -75,7 +74,7 @@ def run_one(kind, context, seed, arrays, vocab) -> list[dict]:
 def run_grid(kinds) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     done = pd.read_csv(RUNS_FILE) if RUNS_FILE.exists() else pd.DataFrame(columns=["model_type", "context", "seed"])
-    finished = set(zip(done.model_type, done.context, done.seed))
+    finished = set(zip(done.model_type, done.context, done.seed, strict=False))
     vocab = Vocabulary.load(config.MODELS_DIR / "vocab.json")
     datasets = load_all_splits()
 

@@ -34,7 +34,7 @@ VAL_SIZE = 0.10   # 10 % of the training part is held out for validation
 # ---- Pre-processing ---------------------------------------------------------
 VOCAB_SIZE = 10_000  # most frequent words kept (incl. special tokens)
 MIN_FREQ = 2
-SEQ_LEN = 5          # number of previous words every model sees
+SEQ_LEN = 20         # number of previous words every model sees (20 beat 5, see report 6.5)
 
 # ---- Models -----------------------------------------------------------------
 NEURAL_TYPES = ["rnn", "lstm", "gru", "transformer"]

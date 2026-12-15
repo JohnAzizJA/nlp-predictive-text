@@ -97,7 +97,7 @@ def make_sequences(tokenized_sentences, vocab: Vocabulary, seq_len: int):
     """
     X, y = [], []
     for sent in tokenized_sentences:
-        ids = vocab.encode(sent) + [vocab.eos_id]
+        ids = [*vocab.encode(sent), vocab.eos_id]
         padded = [vocab.pad_id] * seq_len + ids
         for i, target in enumerate(ids):
             if target == vocab.unk_id:

@@ -1,7 +1,16 @@
 import numpy as np
 
 from predictive_text.data.corpora import simplify_brown_tag, split_dataset, tokenize_tagged
-from predictive_text.data.preprocessing import EOS, PAD, UNK, Vocabulary, clean_text, encode_context, make_sequences, tokenize
+from predictive_text.data.preprocessing import (
+    EOS,
+    PAD,
+    UNK,
+    Vocabulary,
+    clean_text,
+    encode_context,
+    make_sequences,
+    tokenize,
+)
 
 
 def test_clean_text_lowercases_and_removes_brackets():
@@ -47,7 +56,7 @@ def test_make_sequences_sliding_window_with_padding_and_eos():
 
 def test_make_sequences_skips_unknown_targets():
     vocab = Vocabulary(["i", "like"])
-    X, y = make_sequences([["i", "like", "rareword"]], vocab, seq_len=3)
+    _X, y = make_sequences([["i", "like", "rareword"]], vocab, seq_len=3)
     assert vocab.unk_id not in y.tolist()
     assert len(y) == 3  # i, like, <eos>
 

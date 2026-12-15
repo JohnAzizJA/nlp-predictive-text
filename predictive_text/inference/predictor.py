@@ -3,6 +3,7 @@
 Works with any model family (HMM, RNN, LSTM, GRU, Transformer): it only needs
 `model.predict_on_batch(context_ids)` to return next-word probabilities.
 """
+import itertools
 import re
 
 import numpy as np
@@ -66,7 +67,7 @@ class Predictor:
             best = self.suggest(text, k=1)
             word = best[0][0] if best else prefix
             head = word[len(prefix):]
-            context = context + [word]
+            context = [*context, word]
 
         words = []
         for _ in range(max_words):
@@ -77,7 +78,7 @@ class Predictor:
                 # Block any word that would repeat a word pair already in the text
                 # (stops greedy loops such as "i am sure i am sure ...").
                 last = context[-1]
-                seen_after_last = {b for a, b in zip(context, context[1:]) if a == last} | {last}
+                seen_after_last = {b for a, b in itertools.pairwise(context) if a == last} | {last}
                 for w in seen_after_last:
                     if w in self.vocab.stoi:
                         probs[self.vocab.stoi[w]] = 0.0
@@ -85,7 +86,7 @@ class Predictor:
             if self.vocab.itos[nxt] == EOS:
                 break
             words.append(self.vocab.itos[nxt])
-            context = context + [self.vocab.itos[nxt]]
+            context = [*context, self.vocab.itos[nxt]]
 
         tail = " ".join(words)
         if not tail:

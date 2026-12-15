@@ -1,11 +1,10 @@
 """Streamlit demo:  streamlit run app.py"""
 import re
 
-from predictive_text import config
-
 import pandas as pd
 import streamlit as st
 
+from predictive_text import config
 from predictive_text.data.preprocessing import Vocabulary, tokenize
 from predictive_text.inference.predictor import Predictor
 from predictive_text.models import MODEL_LABELS, is_trained, load_model
@@ -87,7 +86,7 @@ with tab_demo:
 
     per_row = 3 if len(panels) > 2 else len(panels)
     for start in range(0, len(panels), per_row):
-        for col, (kk, s) in zip(st.columns(per_row), panels[start : start + per_row]):
+        for col, (kk, s) in zip(st.columns(per_row), panels[start : start + per_row], strict=False):
             with col:
                 st.subheader(f"{MODEL_LABELS[kk]} · {STYLE_LABELS[s]}")
                 if not is_trained(kk, s):

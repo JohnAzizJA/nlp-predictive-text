@@ -3,11 +3,10 @@
 All four share the same interface: input = the previous `seq_len` word ids (left-padded),
 output = a softmax distribution over the vocabulary for the next word.
 """
-from predictive_text import config  # noqa: F401  (sets KERAS_BACKEND before keras is imported)
-
 import keras
 from keras import layers
 
+from predictive_text import config
 from predictive_text.models.layers import LastToken, TokenAndPositionEmbedding, TransformerBlock
 
 _RECURRENT = {"rnn": layers.SimpleRNN, "lstm": layers.LSTM, "gru": layers.GRU}

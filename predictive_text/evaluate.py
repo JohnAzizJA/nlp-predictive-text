@@ -10,12 +10,10 @@ Usage:  python -m predictive_text.evaluate
 """
 import json
 
-from predictive_text import config
-
-import numpy as np
 import pandas as pd
 from sklearn.metrics import classification_report
 
+from predictive_text import config
 from predictive_text.data.corpora import load_all_splits
 from predictive_text.data.preprocessing import Vocabulary, make_sequences
 from predictive_text.evaluation import plots

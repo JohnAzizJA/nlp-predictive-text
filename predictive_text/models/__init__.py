@@ -44,4 +44,4 @@ def save_model(model, kind: str, style: str) -> Path:
     return path
 
 
-__all__ = ["HMMLanguageModel", "MODEL_LABELS", "is_trained", "load_model", "model_path", "save_model"]
+__all__ = ["MODEL_LABELS", "HMMLanguageModel", "is_trained", "load_model", "model_path", "save_model"]

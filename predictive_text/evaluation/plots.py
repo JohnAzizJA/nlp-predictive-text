@@ -74,7 +74,7 @@ def plot_personalisation(df: pd.DataFrame, metric: str, ylabel: str, path, fmt: 
     kinds = [k for k in config.MODEL_TYPES if k in set(df.model_type)]
     fig, axes = plt.subplots(1, len(kinds), figsize=(3.6 * len(kinds), 4), sharey=True, squeeze=False)
     width, x = 0.38, np.arange(len(authors))
-    for ax, kind in zip(axes[0], kinds):
+    for ax, kind in zip(axes[0], kinds, strict=False):
         gen = [_row(df, kind, "general", a, metric) for a in authors]
         per = [_row(df, kind, a, a, metric) for a in authors]
         b1 = ax.bar(x - width / 2 - 0.01, gen, width, color=GENERAL_COLOR, label="General (Brown only)")
@@ -99,7 +99,7 @@ def plot_training_curves(histories: dict, path):
     if not kinds:
         return
     fig, axes = plt.subplots(1, len(kinds), figsize=(4.2 * len(kinds), 3.8), sharey=True, squeeze=False)
-    for ax, kind in zip(axes[0], kinds):
+    for ax, kind in zip(axes[0], kinds, strict=False):
         h = histories[f"{kind}_general"]
         ep = np.arange(1, len(h["loss"]) + 1)
         ax.plot(ep, h["loss"], color=GENERAL_COLOR, linewidth=2, marker="o", markersize=5, label="train loss")
@@ -119,13 +119,13 @@ def plot_confusion(y_true, y_pred, labels, vocab, title, path):
     yt, yp = y_true[mask], y_pred[mask].copy()
     other = -1
     yp[~np.isin(yp, labels)] = other
-    cm = confusion_matrix(yt, yp, labels=labels + [other])[:-1]  # drop the 'other' true row (empty)
+    cm = confusion_matrix(yt, yp, labels=[*labels, other])[:-1]  # drop the 'other' true row (empty)
     cm_norm = cm / cm.sum(axis=1, keepdims=True).clip(min=1)
     names = vocab.decode(labels)
     fig, ax = plt.subplots(figsize=(10, 8.5))
     sns.heatmap(
         cm_norm, ax=ax, cmap="Blues", vmin=0, vmax=1, annot=True, fmt=".2f", annot_kws={"size": 7},
-        xticklabels=names + ["other"], yticklabels=names, cbar_kws={"label": "share of true word (row-normalised)"},
+        xticklabels=[*names, "other"], yticklabels=names, cbar_kws={"label": "share of true word (row-normalised)"},
         linewidths=0.5, linecolor="white",
     )
     ax.set_xlabel("Predicted next word")
@@ -147,7 +147,7 @@ def plot_context_seed(agg: pd.DataFrame, path):
     colors, markers = [GENERAL_COLOR, PERSONAL_COLOR, "#00b894"], ["o", "s", "D"]
     fig, axes = plt.subplots(1, len(tests), figsize=(4.2 * len(tests), 4.0), squeeze=False)
     offset, x = 0.36 / max(len(contexts) - 1, 1), np.arange(len(kinds))
-    for ax, test in zip(axes[0], tests):
+    for ax, test in zip(axes[0], tests, strict=False):
         for i, ctx in enumerate(contexts):
             sub = agg[(agg.tested_on == test) & (agg.context == ctx)].set_index("model_type")
             means = [sub.top3_mean.get(k, np.nan) for k in kinds]
@@ -170,7 +170,7 @@ def plot_context_seed(agg: pd.DataFrame, path):
 def plot_hmm_transitions(hmm, path, top_n: int = 15):
     """Transition probabilities between the most frequent hidden states (POS tags)."""
     order = [i for i in np.argsort(hmm.prior)[::-1] if hmm.tags[i] != "<EOS>"][:top_n]
-    cols = order + [hmm.eos_state]
+    cols = [*order, hmm.eos_state]
     fig, ax = plt.subplots(figsize=(10, 8))
     sns.heatmap(
         hmm.A[np.ix_(order, cols)], ax=ax, cmap="Blues", vmin=0, annot=True, fmt=".2f", annot_kws={"size": 7},
