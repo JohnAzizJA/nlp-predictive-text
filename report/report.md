@@ -183,6 +183,42 @@ of the time and by an adjective 22 %. A possessive pronoun (`PP$`) behaves like 
 subject pronoun (`PPS`, *he*/*she*) is followed by a past-tense verb 34 % of the time. Nouns end a
 sentence about 14 % of the time.
 
+### 6.5 Robustness: random seeds and a longer context
+
+Each neural family was trained again with **3 random seeds** (42, 1, 2) and with a **20-word** context
+in addition to the 5-word one (`python -m predictive_text.experiments`). The data split stays fixed,
+so only the weight initialisation and batch order change and every run is tested on the same
+sentences. The HMM has no random seed; it was evaluated with both window lengths. Full tables, with
+mean ± standard deviation, are in
+[`results/experiments/summary.md`](../results/experiments/summary.md).
+
+![Context length and seeds](../results/figures/context_seed_top3_accuracy.png)
+
+| Model | Brown top-3 (ctx 5 → 20) | Brown perplexity (ctx 5 → 20) | Austen top-3 (ctx 5 → 20) | Shakespeare perplexity (ctx 5 → 20) |
+|---|---|---|---|---|
+| HMM | 0.217 → 0.217 | 408 → 408 | 0.208 → 0.208 | 300 → 300 |
+| RNN | 0.289 → 0.293 | 237 → 230 | 0.293 → 0.296 | 212 → 214 |
+| LSTM | 0.292 → 0.292 | 235 → 234 | 0.289 → 0.289 | 299 → 305 |
+| GRU | 0.294 → **0.302** | 225 → 209 | 0.298 → 0.304 | 219 → 211 |
+| Transformer | 0.299 → 0.300 | 213 → **205** | 0.313 → **0.315** | 174 → **173** |
+
+*(Mean over 3 seeds; the standard deviations are 0.000–0.004 top-3 accuracy and 0.2–3 perplexity,
+except the LSTM on Shakespeare at 20 words, ± 28.)*
+
+**Seeds hardly matter.** Changing the seed moves top-3 accuracy by about ± 0.001, far less than the
+gaps between families (0.003–0.02). The ranking of section 6.1 is therefore real, not luck:
+Transformer > GRU > LSTM ≈ RNN on Brown, and the LSTM is reliably the weakest at adapting to
+Shakespeare (perplexity 299 ± 7 vs 212–219 for the RNN and GRU).
+
+**A longer context helps a little, and only some models.** The GRU gains most (Brown perplexity
+225 → 209, top-3 0.294 → 0.302, now level with the Transformer on top-3). The Transformer and RNN
+gain slightly, and the LSTM not at all. The HMM does not change at all. Its prediction passes
+through one hidden tag state, and the forward algorithm forgets words more than a few positions
+back. On 400 test sentences the average change in its next-word distribution between the two window
+lengths is 0.0001, and its top-1 word changes for 0.02 % of the windows. The modest gains for the
+neural models show that, at this data size, most of the predictable information lies in the last few
+words.
+
 ## 7. Discussion
 
 **1. Every model beats the baseline, and the neural models beat the HMM by a wide margin.**
@@ -190,7 +226,8 @@ The HMM only knows which *kind* of word comes next. Its prediction passes throug
 states, so it cannot tell that *very* is likely after *she was* while *house* is not. It ends up
 predicting the most frequent word of the predicted tag (*the first*, *the other*, *the man*). The
 neural models condition on the actual words, which nearly halves perplexity (408 → 212–237) and
-raises top-3 accuracy from 0.22 to about 0.30.
+raises top-3 accuracy from 0.22 to about 0.30. Giving the HMM a longer window does not help (6.5):
+a first-order Markov state cannot keep information from far back.
 
 **2. The Transformer is the best model on every test set.**
 Self-attention lets the last position look at every earlier word directly, instead of through a
@@ -199,10 +236,12 @@ after personalisation (Austen perplexity 105 vs 123 for the GRU; Shakespeare top
 It also produces the most author-like text: *"much pleased with her"*, *"so much acquainted with
 her"* and *"the most agreeable young man"* are typical Austen.
 
-**3. RNN, LSTM and GRU are almost tied.**
+**3. RNN, LSTM and GRU are close, but the order is real.**
 The gates of the LSTM and GRU exist to carry information over long distances and to fight vanishing
 gradients. With a context of only 5 words, a simple RNN has no long-range problem, so the gates help
-little: the difference is 0.005 top-3 accuracy. The GRU is slightly better than the LSTM everywhere.
+little: the difference is 0.005 top-3 accuracy. The seed experiment (6.5) shows that even this small
+gap is stable (± 0.001 between seeds). With a 20-word context the GRU pulls ahead (top-3 0.302) and
+matches the Transformer, while the LSTM does not improve. The GRU is better than the LSTM everywhere.
 It has fewer parameters to adapt, which matters most on the smallest dataset (Shakespeare, 3,204
 training sentences), where the LSTM adapts the least (perplexity 305 vs 223).
 
@@ -225,17 +264,15 @@ plausible. The words with clear contexts are recognised well (*the* 76 %, *of* 7
 
 ## 8. Limitations and future work
 
-* **Short context.** A 5-word window keeps all five models comparable, but it limits the models that
-  could use more context (LSTM, GRU, and especially the Transformer). A longer window or full-sentence
-  training is the most promising improvement.
+* **Context length.** Going from 5 to 20 words gave only small gains (best: GRU, Brown perplexity
+  225 → 209). With more training data, or document-level rather than sentence-level context, a
+  longer window would likely matter more.
 * **Greedy decoding** repeats frequent phrases (*the world*, *a man*). Beam search or nucleus sampling
   would give more varied completions.
 * **Authors stand in for users.** Real personalisation would adapt continuously from a user's own
   messages, with far less data than three novels.
 * **Word-level vocabulary.** Words outside the 10,000-word vocabulary can never be suggested;
   sub-word tokenization (BPE) would remove that limit.
-* **One run per model.** Results come from a single seed. The small gaps between RNN, LSTM and GRU
-  are within what different seeds could change.
 * **Combining models.** The HMM's grammatical view and the neural models' word view are
   complementary, so interpolating their probabilities is a natural next experiment.
 
@@ -243,7 +280,8 @@ plausible. The words with clear contexts are recognised well (*the* 76 %, *of* 7
 
 All five model families required by the course were built, trained and evaluated on the same
 predictive-text task. The ranking is clear: **Transformer > GRU ≈ LSTM ≈ RNN ≫ HMM > frequency
-baseline**. Personalisation by fine-tuning (neural models) or by Baum-Welch (HMM) improves every
+baseline**, and it holds across 3 random seeds (± 0.001 top-3 accuracy). A 20-word context
+helps the GRU most and the HMM not at all. Personalisation by fine-tuning (neural models) or by Baum-Welch (HMM) improves every
 model on every author. It cuts perplexity by up to 11× and turns generic suggestions into ones that
 follow the user's own style. The interactive demo (`streamlit run app.py`) lets you type with any
 model family and writing style and compare them side by side.
