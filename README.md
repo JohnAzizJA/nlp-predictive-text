@@ -10,7 +10,7 @@ and then **personalised to one user's writing style**.
 | **Models** | Hidden Markov Model · simple RNN · LSTM · GRU · Transformer |
 | **General dataset** | Brown corpus (NLTK): ~56k sentences, 15 genres, POS-tagged |
 | **User-style datasets** | Project Gutenberg (NLTK): Jane Austen, G. K. Chesterton, William Shakespeare, 3 books each. Each author plays one "user" |
-| **Task** | previous 5 words → next word (10k-word vocabulary) |
+| **Task** | previous 20 words → next word (10k-word vocabulary) |
 | **Split** | 80 % train / 20 % test by sentence; 10 % of train held out for validation (early stopping) |
 | **Metrics** | Top-1 and Top-3 accuracy, perplexity, confusion matrix, macro precision / recall / F1 |
 
@@ -28,7 +28,7 @@ and then **personalised to one user's writing style**.
 
 ```
 raw text ─► cleaning (lowercase, regex) ─► sentence + word tokenization ─► vocabulary (10k, <unk>, <eos>)
-        ─► sliding window: 5 previous words → next word
+        ─► sliding window: 20 previous words → next word
         ─► train on Brown (general models)  ─► adapt per author (personalised models)
         ─► evaluate on held-out test sentences ─► figures + report ─► Streamlit demo
 ```
@@ -43,8 +43,8 @@ uv sync                                # creates .venv with the exact locked ver
 ```
 
 On Windows and Linux, uv installs the **CUDA 12.8 build of PyTorch**, so training runs on an NVIDIA
-GPU when one is present and falls back to CPU otherwise. Without uv, `pip install -r requirements.txt`
-also works (CPU build of PyTorch).
+GPU when one is present and falls back to CPU otherwise. Without uv, `pip install -e .` installs the
+same dependencies from `pyproject.toml` (CPU build of PyTorch).
 
 The NLTK data (`brown`, `gutenberg`, `punkt`, `punkt_tab`) downloads automatically on first run.
 Keras uses the **PyTorch** backend by default (set in `predictive_text/config.py`). Set
@@ -61,6 +61,7 @@ uv run python -m predictive_text.evaluate               # metrics, confusion mat
 uv run python -m predictive_text.experiments            # context 5 vs 20 x 3 seeds → results/experiments/
 uv run streamlit run app.py                             # interactive demo
 uv run pytest                                           # unit tests
+uvx ruff check .                                        # lint (config in pyproject.toml)
 ```
 
 ## Project structure

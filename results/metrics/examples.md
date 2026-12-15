@@ -16,42 +16,42 @@
 
 | Prompt | general | austen | chesterton | shakespeare |
 |---|---|---|---|---|
-| *i do not think that* | ... the world is not to be a good thing | ... i have been so much to be sure of the rest of | ... you are not to be a man | ... i haue to be a great man |
-| *she was very* | ... busy | ... much more than the rest of the world | ... much more than a man | ... much to the king of the time of a man |
-| *what is the* | ... most important | ... matter of the world | ... matter | ... matter |
-| *the man in the* | ... past | ... world | ... middle of the world | ... world |
-| *my lord i* | ... had to be a good | ... am sure i have been so much to be sure of the | ... am a man | ... haue my selfe |
-| *it was a* | ... good time | ... very good thing | ... little man in the middle of the world | ... man |
+| *i do not think that* | ... the man was not to be sure that he had been a | ... i am sure you will be a very good thing | ... you are not to be a sort of the world | ... i am not to the king of the world |
+| *she was very* | ... much | ... much to be sure | ... much more than the other | ... much of the lord |
+| *what is the* | ... same thing | ... matter of the world | ... same thing | ... king of the world |
+| *the man in the* | ... house was a little | ... world | ... world was a man | ... world |
+| *my lord i* | ... had to be a little thing | ... am sure i have been a very good man | ... am a man | ... am not to be a man |
+| *it was a* | ... little thing to be a good thing | ... very good thing | ... little man | ... man |
 
 ## LSTM
 
 | Prompt | general | austen | chesterton | shakespeare |
 |---|---|---|---|---|
-| *i do not think that* | ... the other men were not | ... i am sure i have been a very great deal of the | ... he was a man | ... i am not a man |
-| *she was very* | ... much | ... much to be a little | ... much more than the other | ... good |
-| *what is the* | ... same thing | ... same time | ... man | ... good of the time of my lord |
-| *the man in the* | ... world | ... world | ... world | ... lord |
-| *my lord i* | ... was a little | ... am sure i have been a very great deal of the world | ... am a man | ... am my heart |
-| *it was a* | ... good thing | ... very good thing | ... man | ... man |
+| *i do not think that* | ... i was going to be a man | ... i am sure i have been a very little to be | ... you are a man | ... i am not to the time of the world |
+| *she was very* | ... much of the old man | ... much to be a very good man and the same time of | ... dark and the other of the sea and his eyes were a | ... i am |
+| *what is the* | ... same time | ... same thing | ... same thing | ... time of the world |
+| *the man in the* | ... first time of the new york city | ... world was a very good man | ... world was a man | ... world is the time of the lord |
+| *my lord i* | ... had said | ... have been a very little to be | ... am not a man | ... am not to me |
+| *it was a* | ... good thing | ... very good thing to be a great deal of the same | ... man | ... man |
 
 ## GRU
 
 | Prompt | general | austen | chesterton | shakespeare |
 |---|---|---|---|---|
-| *i do not think that* | ... the people of the united states | ... i am sure i have not been so much to be sure | ... you are not to be a man | ... i shall haue you not to be a good man |
-| *she was very* | ... pleased | ... much to be sure to have been a very good deal of | ... well | ... good |
-| *what is the* | ... matter of the fact that the united states is a great deal | ... matter of the very little | ... matter of the fact that the whole world is not a man | ... lord |
-| *the man in the* | ... house | ... world | ... world | ... lord the king of the world |
-| *my lord i* | ... was a little man | ... have been a very good deal of the world | ... am a man | ... haue |
-| *it was a* | ... good thing to do | ... very good thing to be sure to have been a great deal | ... man | ... good thing to be a thing |
+| *i do not think that* | ... the whole of the world is a matter of a man | ... i am sure i have not been so much to be sure | ... you are not | ... i am not you |
+| *she was very* | ... much | ... much to be sure of the very kind of her being in | ... much more than the other | ... good |
+| *what is the* | ... matter of the world | ... matter of the world | ... matter of the world | ... most time |
+| *the man in the* | ... world was a man who had been able to find the way | ... world was not to be a very good man | ... world was a man who had been a sort of a smile | ... king |
+| *my lord i* | ... was a man | ... am sure i have not been so much to be sure | ... am a man | ... am not a man |
+| *it was a* | ... good thing | ... very good thing | ... man in the last moment | ... man |
 
 ## Transformer
 
 | Prompt | general | austen | chesterton | shakespeare |
 |---|---|---|---|---|
-| *i do not think that* | ... the whole thing is not to be a good deal of the | ... i have been so much acquainted with her | ... you are not a man | ... i am not a man |
-| *she was very* | ... well known as a result of the same system is the result | ... much pleased with her | ... well known to the other | ... well |
-| *what is the* | ... same thing | ... matter of the most agreeable young man who had been able to | ... man | ... most noble |
-| *the man in the* | ... world | ... world | ... world | ... world |
-| *my lord i* | ... am not a man | ... am sure i have been so much acquainted with her | ... am a man | ... am not a man |
-| *it was a* | ... good thing | ... very good deal of the matter of course | ... man in the middle of the world | ... man |
+| *i do not think that* | ... i said | ... i am sure i have been so much in the world | ... you are a man | ... i am not to be my lord |
+| *she was very* | ... well in the house | ... much to be sure that she had been so much in the | ... much more than the other of the most important thing that was | ... well |
+| *what is the* | ... same thing is to be done | ... matter of the world | ... thing | ... matter |
+| *the man in the* | ... world | ... world and the other of his own family and his wife had | ... room was a man of a sort of thing | ... world |
+| *my lord i* | ... was a good thing | ... have been so much in the world | ... am a man | ... am not to my selfe |
+| *it was a* | ... good thing | ... very good deal of the world | ... man in the room | ... man |
